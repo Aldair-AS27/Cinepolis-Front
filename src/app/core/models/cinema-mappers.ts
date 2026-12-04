@@ -63,7 +63,13 @@ function mapEstadoPelicula(estado?: string): Pelicula['estado'] {
 
 function mapEstadoButaca(dto: FuncionButacaDTO): FuncionButaca['estado'] {
   const estado = normalizar(dto.estadoDisponibilidad);
-  if (estado.includes('OCUP') || estado.includes('VEND') || estado.includes('RESERV')) {
+  if (
+    estado.includes('OCUP') ||
+    estado.includes('VEND') ||
+    estado.includes('RESERV') ||
+    estado.includes('CLAUS') ||
+    estado.includes('MANT')
+  ) {
     return 'OCUPADA';
   }
   if (estado.includes('BLOQ') && !dto.bloqueadaExpirada) {

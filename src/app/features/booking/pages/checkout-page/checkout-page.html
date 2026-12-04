@@ -17,34 +17,76 @@
         </div>
         <div class="flex justify-between">
           <span class="text-slate-400">Película</span>
-          <span class="font-semibold text-white">{{ datos()?.tituloPelicula }}</span>
+          <span class="font-semibold text-white">{{ ticket.peliculaTitulo || datos()?.tituloPelicula }}</span>
         </div>
         <div class="flex justify-between">
           <span class="text-slate-400">Sala / Butacas</span>
           <span class="font-semibold text-white">
-            {{ datos()?.nombreSala }} · {{ datos()?.codigosButacas?.join(', ') }}
+            {{ ticket.salaNombre || datos()?.nombreSala }} · {{ datos()?.codigosButacas?.join(', ') }}
           </span>
         </div>
+        @if (tieneDulceria(ticket)) {
+          <div class="flex justify-between">
+            <span class="text-slate-400">🍿 Pick-Up Dulcería</span>
+            <span class="rounded bg-gold/20 px-2 py-0.5 font-display text-xs font-bold text-gold">
+              {{ ticket.codigoPickup }}
+            </span>
+          </div>
+        }
         <div class="flex justify-between">
           <span class="text-slate-400">Método de Pago</span>
-          <span class="font-semibold text-white">{{ metodoPago() }}</span>
+          <span class="font-semibold text-white">{{ ticket.metodoPago || metodoPago() }}</span>
         </div>
+        @if (ticket.detalles?.length) {
+          <div class="border-t border-white/10 pt-2 space-y-1 text-xs text-slate-300">
+            @for (d of ticket.detalles; track $index) {
+              <div class="flex justify-between">
+                <span>{{ d.cantidad }}x {{ d.descripcion }}</span>
+                <span>S/ {{ d.subtotal | number: '1.2-2' }}</span>
+              </div>
+            }
+          </div>
+        }
         <div class="flex justify-between border-t border-white/10 pt-2">
           <span class="text-slate-400">Total Pagado</span>
           <span class="font-display font-bold text-emerald-400">
-            S/ {{ (ticket.montoTotal ?? totalFinal()) | number: '1.2-2' }}
+            S/ {{ (ticket.total ?? ticket.montoTotal ?? totalFinal()) | number: '1.2-2' }}
           </span>
         </div>
       </div>
 
+      @if (mensajeCorreo()) {
+        <p class="mt-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300 print:hidden">
+          {{ mensajeCorreo() }}
+        </p>
+      }
+
       <div class="mt-6 flex flex-col gap-3 print:hidden">
-        <button
-          type="button"
-          (click)="descargarBoleta()"
-          class="w-full rounded-xl border border-gold/50 bg-gold/10 py-3 font-display text-xs font-bold uppercase tracking-widest text-gold transition hover:bg-gold/20"
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <button
+            type="button"
+            (click)="descargarBoleta()"
+            class="w-full rounded-xl border border-gold/50 bg-gold/10 py-3 font-display text-xs font-bold uppercase tracking-widest text-gold transition hover:bg-gold/20"
+          >
+            📄 Descargar Boleta (PDF)
+          </button>
+
+          <button
+            type="button"
+            (click)="reenviarCorreo(ticket.codigoReserva)"
+            [disabled]="reenviandoCorreo()"
+            class="w-full rounded-xl border border-white/15 bg-white/5 py-3 font-display text-xs font-bold uppercase tracking-widest text-white transition hover:bg-white/10 disabled:opacity-50"
+          >
+            {{ reenviandoCorreo() ? 'Enviando...' : '✉️ Enviar al Correo' }}
+          </button>
+        </div>
+
+        <a
+          routerLink="/mis-reservas"
+          class="inline-block w-full rounded-xl border border-emerald-500/40 bg-emerald-500/10 py-3 font-display text-xs font-bold uppercase tracking-widest text-emerald-300 transition hover:bg-emerald-500/20"
         >
-          📄 Descargar Boleta (PDF)
-        </button>
+          🎟️ Ver en Mis Reservas
+        </a>
 
         <a
           routerLink="/"
