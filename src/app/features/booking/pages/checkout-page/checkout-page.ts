@@ -285,8 +285,44 @@ export class CheckoutPage implements OnInit, OnDestroy {
   }
 
   qrUrl(reserva: any): string {
+    if (reserva?.qrBase64) {
+      return reserva.qrBase64.startsWith('data:image')
+        ? reserva.qrBase64
+        : `data:image/png;base64,${reserva.qrBase64}`;
+    }
     const texto = reserva?.tokenQrAcceso || reserva?.codigoReserva || 'CINEPOLIS-TICKET';
     return `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(texto)}`;
+  }
+
+  tieneDulceria(reserva: any): boolean {
+    return !!reserva?.codigoPickup && reserva.codigoPickup !== 'SIN-DULCERIA';
+  }
+
+  reenviandoCorreo = signal(false);
+  mensajeCorreo = signal<string | null>(null);
+
+  reenviarCorreo(codigoReserva: string) {
+    if (!codigoReserva || this.reenviandoCorreo()) return;
+    this.reenviandoCorreo.set(true);
+    this.mensajeCorreo.set(null);
+    this.http.post<any>(`${this.apiUrl}/api/reservas/${codigoReserva}/reenviar-correo`, {}).subscribe({
+      next: () => {
+        this.reenviandoCorreo.set(false);
+        this.mensajeCorreo.set('✉️ Comprobante QR enviado a tu correo electrónico.');
+      },
+      error: () => {
+        this.http.get<any>(`${this.apiUrl}/api/reservas/${codigoReserva}/reenviar-correo`).subscribe({
+          next: () => {
+            this.reenviandoCorreo.set(false);
+            this.mensajeCorreo.set('✉️ Comprobante QR enviado a tu correo electrónico.');
+          },
+          error: () => {
+            this.reenviandoCorreo.set(false);
+            this.mensajeCorreo.set('No se pudo reenviar el correo en este momento.');
+          },
+        });
+      },
+    });
   }
 
   descargarBoleta() {

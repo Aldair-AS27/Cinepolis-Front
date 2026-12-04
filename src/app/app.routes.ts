@@ -11,8 +11,10 @@ import { AdminPeliculasPage } from './features/admin/pages/admin-peliculas/admin
 
 import { AdminSalasPage } from './features/admin/pages/admin-salas/admin-salas';
 import { AdminHorariosPage } from './features/admin/pages/admin-horarios/admin-horarios';
+import { AdminReservasPage } from './features/admin/pages/admin-reservas/admin-reservas';
 import { RegisterPage } from './features/auth/pages/register-page';
 import { CheckoutPage } from './features/booking/pages/checkout-page/checkout-page';
+import { MisReservasPage } from './features/booking/pages/mis-reservas-page/mis-reservas-page';
 
 export const routes: Routes = [
   {
@@ -25,6 +27,7 @@ export const routes: Routes = [
       { path: 'reserva/:funcionId', component: SeatSelectionPage, title: 'Cinépolis · Reserva' },
       { path: 'registro', component: RegisterPage, title: 'Cinépolis · Registro' },
       { path: 'checkout', component: CheckoutPage, title: 'Cinépolis · Dulcería y Pago' },
+      { path: 'mis-reservas', component: MisReservasPage, title: 'Cinépolis · Mis Reservas' },
     ],
   },
   {
@@ -37,6 +40,7 @@ export const routes: Routes = [
       { path: 'peliculas', component: AdminPeliculasPage, title: 'Admin · Películas' },
       { path: 'salas', component: AdminSalasPage, title: 'Admin · Salas' },
       { path: 'horarios', component: AdminHorariosPage, title: 'Admin · Horarios' },
+      { path: 'reservas', component: AdminReservasPage, title: 'Admin · Reservas' },
     ],
   },
   { path: 'dashboard', redirectTo: 'admin/dashboard', pathMatch: 'full' },

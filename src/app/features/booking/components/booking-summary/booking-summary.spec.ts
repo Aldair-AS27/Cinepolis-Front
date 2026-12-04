@@ -1,9 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideRouter } from '@angular/router';
+import { signal } from '@angular/core';
 import { BookingSummary } from './booking-summary';
 import { FuncionButaca } from '../../models/funcion-butaca.model';
 import { FuncionHorario } from '../../models/funcion-horario.model';
 import { mockBackendInterceptor } from '../../../../core/interceptors/mock-backend-interceptor';
+import { AuthService } from '../../../../core/services/auth.service';
 
 function crearItem(id: number, codigo: string, precioFinal: number): FuncionButaca {
   const [fila, numero] = codigo.split('-');
@@ -48,7 +51,18 @@ describe('BookingSummary', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [BookingSummary],
-      providers: [provideHttpClient(withInterceptors([mockBackendInterceptor]))],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(withInterceptors([mockBackendInterceptor])),
+        {
+          provide: AuthService,
+          useValue: {
+            isLoggedIn: signal(true),
+            isAdmin: signal(false),
+            userName: signal('Cliente Test'),
+          },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(BookingSummary);
